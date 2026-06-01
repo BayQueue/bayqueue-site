@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BayQueue — Reserve the bay. Skip the wait.</title>
+<!-- NAME: BayQueue (confirmed). Domain: bayqueue.app (primary). USPTO Trademark Search returned no live/dead results for the wordmark (checked this session).
+     FOLLOW-UP: buy bayqueue.com once a few paying clients are on board, then 301-redirect it to bayqueue.app to catch typos + lock out squatters. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,500;1,600&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --gd:#0B3D1E;--gm:#145221;--gold:#C9A84C;--gl:#E8C96A;--cream:#F7F3EA;
+  --cd:rgba(247,243,234,0.55);--black:#071109;--card:rgba(11,61,30,0.22);
+  --border:rgba(201,168,76,0.14);--off:#5C9E6E;--peak:#E0894B;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Outfit',sans-serif;background:var(--black);color:var(--cream);overflow-x:hidden}
+body::after{content:'';position:fixed;inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");pointer-events:none;z-index:9999;opacity:.5}
+nav{position:fixed;top:0;left:0;right:0;z-index:200;padding:18px 52px;display:flex;align-items:center;justify-content:space-between;background:rgba(7,17,9,0.88);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);transition:background .3s}
+.nb{display:flex;align-items:center;gap:12px;text-decoration:none}
+.nt{display:flex;flex-direction:column;gap:1px}
+.n1{font-size:18px;font-weight:700;letter-spacing:4px;color:var(--cream);line-height:1}
+.n2{font-size:9px;font-weight:600;letter-spacing:5px;color:var(--gold);line-height:1}
+.nl{display:flex;align-items:center;gap:28px}
+.nl a{font-size:13px;color:var(--cd);text-decoration:none;transition:color .2s}
+.nl a:hover{color:var(--cream)}
+.nc{background:var(--gold);color:var(--black);font-size:12px;font-weight:700;letter-spacing:.8px;padding:10px 22px;border-radius:3px;text-decoration:none;transition:all .2s}
+.nc:hover{background:var(--gl);transform:translateY(-1px)}
+.hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:130px 24px 90px;background:radial-gradient(ellipse 70% 55% at 50% 110%,rgba(46,125,50,.22) 0%,transparent 65%),radial-gradient(ellipse 50% 50% at 15% 10%,rgba(201,168,76,.05) 0%,transparent 55%),var(--black)}
+.hb{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--border);border-radius:20px;padding:7px 18px;margin-bottom:32px;font-size:11px;font-weight:500;letter-spacing:2px;color:var(--gold);background:rgba(201,168,76,.06);opacity:0;animation:rise .7s .1s forwards}
+.bd{width:6px;height:6px;border-radius:50%;background:var(--off);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.hero h1{font-family:'Playfair Display',serif;font-size:clamp(42px,7vw,86px);font-weight:700;line-height:1.03;color:var(--cream);max-width:880px;margin-bottom:12px;opacity:0;animation:rise .8s .25s forwards}
+.hero h1 em{font-style:italic;color:var(--gold)}
+.hero h1 span{display:block}
+.ht{font-family:'Playfair Display',serif;font-size:clamp(15px,1.8vw,21px);font-style:italic;color:var(--gold);margin-bottom:22px;opacity:0;animation:rise .8s .38s forwards}
+.hs{font-size:clamp(14px,1.5vw,17px);font-weight:300;line-height:1.8;color:var(--cd);max-width:560px;margin-bottom:44px;opacity:0;animation:rise .8s .5s forwards}
+.hc{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;opacity:0;animation:rise .8s .62s forwards}
+.bg{background:var(--gold);color:var(--black);font-size:14px;font-weight:700;padding:16px 36px;border-radius:3px;text-decoration:none;border:none;cursor:pointer;transition:all .2s;display:inline-block}
+.bg:hover{background:var(--gl);transform:translateY(-2px);box-shadow:0 12px 32px rgba(201,168,76,.25)}
+.bgh{background:transparent;color:var(--cream);font-size:14px;font-weight:400;padding:15px 36px;border-radius:3px;text-decoration:none;border:1px solid rgba(247,243,234,.2);cursor:pointer;transition:all .2s;display:inline-block}
+.bgh:hover{border-color:var(--gold);color:var(--gold)}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+.sec{padding:96px 52px;max-width:1120px;margin:0 auto}
+.ey{font-size:10px;font-weight:600;letter-spacing:4px;color:var(--gold);margin-bottom:14px;text-transform:uppercase}
+.sh{font-family:'Playfair Display',serif;font-size:clamp(32px,4vw,50px);font-weight:700;color:var(--cream);line-height:1.1;margin-bottom:14px}
+.sh em{font-style:italic;color:var(--gold)}
+.sp{font-size:16px;font-weight:300;color:var(--cd);line-height:1.75;max-width:560px;margin-bottom:52px}
+.rule{width:100%;height:1px;background:linear-gradient(90deg,transparent,rgba(201,168,76,.3),transparent)}
+/* problem cards */
+.pg{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+.pc{background:rgba(7,17,9,.4);border:1px solid var(--border);border-radius:10px;padding:28px 24px}
+.pc .pi{font-size:26px;margin-bottom:12px}
+.pc h3{font-family:'Playfair Display',serif;font-size:18px;font-weight:600;color:var(--cream);margin-bottom:8px}
+.pc p{font-size:13px;font-weight:300;color:var(--cd);line-height:1.65}
+/* split feature */
+.fs{background:var(--gd);border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:96px 52px}
+.fi{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center}
+.eb{display:flex;flex-direction:column;gap:18px}
+.ebi{display:flex;gap:14px;align-items:flex-start}
+.eic{width:40px;height:40px;border-radius:8px;background:rgba(201,168,76,.1);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.ebi h4{font-size:15px;font-weight:600;color:var(--cream);margin-bottom:3px}
+.ebi p{font-size:13px;font-weight:300;color:var(--cd);line-height:1.6}
+/* sketch panel */
+.sketchcard{background:rgba(7,17,9,.5);border:1px solid var(--border);border-radius:14px;padding:22px;overflow:hidden}
+.sketchcard svg{width:100%;height:auto;display:block}
+.sketchcard .cap{font-size:11px;color:rgba(247,243,234,.35);text-align:center;margin-top:10px;font-style:italic}
+/* steps */
+.stps{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:2px;background:var(--border);border-radius:10px;overflow:hidden}
+.stp{background:var(--black);padding:34px 26px;transition:background .25s}
+.stp:hover{background:rgba(11,61,30,.45)}
+.stn{font-family:'Playfair Display',serif;font-size:46px;font-weight:700;color:rgba(201,168,76,.18);line-height:1;margin-bottom:14px}
+.stp h3{font-size:14px;font-weight:600;color:var(--cream);margin-bottom:8px}
+.stp p{font-size:12.5px;font-weight:300;color:var(--cd);line-height:1.7}
+/* two-audience */
+.aud{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.ac{background:rgba(11,61,30,.3);border:1px solid var(--border);border-radius:12px;padding:32px 28px}
+.ac .at{font-size:11px;font-weight:700;letter-spacing:2px;color:var(--gold);text-transform:uppercase;margin-bottom:10px}
+.ac h3{font-family:'Playfair Display',serif;font-size:22px;font-weight:600;color:var(--cream);margin-bottom:12px}
+.ac ul{list-style:none;display:flex;flex-direction:column;gap:10px}
+.ac li{display:flex;gap:10px;font-size:13.5px;color:var(--cd);line-height:1.5}
+.ac li::before{content:'✓';color:var(--gold);font-weight:700;flex-shrink:0}
+/* founding banner */
+.found{background:var(--gd);border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:80px 52px}
+.fbi{max-width:760px;margin:0 auto;text-align:center}
+.fbi .ey{text-align:center}
+.fbi h2{font-family:'Playfair Display',serif;font-size:clamp(28px,4vw,42px);font-weight:700;color:var(--cream);line-height:1.12;margin-bottom:18px}
+.fbi h2 em{font-style:italic;color:var(--gold)}
+.fbi p{font-size:15px;font-weight:300;color:var(--cd);line-height:1.8;margin-bottom:14px}
+.fbi .small{font-size:12px;color:rgba(247,243,234,.4);font-style:italic;margin-top:18px}
+/* form */
+.prop-sec{padding:96px 52px}
+.prop-in{max-width:760px;margin:0 auto}
+.fw{background:rgba(11,61,30,.2);border:1px solid var(--border);border-radius:14px;padding:48px}
+.fg2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.fgrp{display:flex;flex-direction:column;gap:6px}
+.fgrp.full{grid-column:1/-1}
+.flbl{font-size:11px;font-weight:600;letter-spacing:2px;color:var(--gold);text-transform:uppercase}
+.finp{background:rgba(255,255,255,.05);border:1px solid rgba(201,168,76,.2);border-radius:4px;padding:12px 16px;font-family:'Outfit',sans-serif;font-size:14px;color:var(--cream);width:100%;outline:none;transition:border .2s}
+.finp::placeholder{color:rgba(247,243,234,.25)}
+.finp:focus{border-color:rgba(201,168,76,.5);background:rgba(255,255,255,.07)}
+select.finp{cursor:pointer;background:rgba(11,30,14,.95)}
+select.finp option{background:#0d1f0f;color:var(--cream)}
+.finp.ta{resize:vertical;min-height:90px}
+.fsub{background:var(--gold);color:var(--black);font-size:15px;font-weight:700;letter-spacing:.5px;padding:16px 48px;border-radius:3px;border:none;cursor:pointer;transition:all .2s;margin-top:8px}
+.fsub:hover{background:var(--gl);transform:translateY(-1px)}
+.fnote{font-size:11px;color:rgba(247,243,234,.28);margin-top:12px;line-height:1.6}
+footer{background:var(--black);padding:34px 52px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;border-top:1px solid rgba(255,255,255,.05)}
+footer p{font-size:12px;color:rgba(247,243,234,.22)}
+footer a{font-size:13px;color:var(--gold);text-decoration:none;font-weight:500}
+footer a:hover{color:var(--gl)}
+.sister{font-size:11px;color:rgba(247,243,234,.3)}
+.sister b{color:rgba(247,243,234,.5)}
+@media(max-width:800px){
+  nav{padding:14px 20px}.nl{display:none}
+  .sec{padding:68px 20px}
+  .fi{grid-template-columns:1fr}
+  .aud{grid-template-columns:1fr}
+  .fs,.found,.prop-sec{padding:68px 20px}
+  .fw{padding:28px 20px}.fg2{grid-template-columns:1fr}.fgrp.full{grid-column:1}
+  footer{flex-direction:column;text-align:center}
+}
+</style>
+</head>
+<body>
+
+<nav id="nav">
+  <a href="#" class="nb">
+    <svg width="30" height="30" viewBox="0 0 32 32" fill="none">
+      <rect x="4" y="20" width="24" height="4" rx="2" fill="#C9A84C"/>
+      <rect x="14" y="6" width="4" height="18" rx="2" fill="#F7F3EA"/>
+      <circle cx="16" cy="6" r="3.2" fill="#C9A84C"/>
+      <circle cx="9" cy="27" r="1.4" fill="#5C9E6E"/><circle cx="16" cy="27" r="1.4" fill="#5C9E6E"/><circle cx="23" cy="27" r="1.4" fill="#5C9E6E"/>
+    </svg>
+    <div class="nt"><span class="n1">BAYQUEUE</span><span class="n2">RANGE RESERVATIONS</span></div>
+  </a>
+  <div class="nl">
+    <a href="#how">How It Works</a>
+    <a href="#operators">For Operators</a>
+    <a href="#founding">Founding Ranges</a>
+  </div>
+  <a href="#contact" class="nc">Get Early Access</a>
+</nav>
+
+<div class="hero">
+  <div class="hb"><span class="bd"></span>Now talking to founding ranges</div>
+  <h1>
+    <span>Reserve the bay.</span>
+    <span><em>Skip the wait.</em></span>
+  </h1>
+  <p class="ht">Bay reservations for busy driving ranges.</p>
+  <p class="hs">Let golfers grab a bay from their phone — covered, open-air, or grass — for now or later. Your counter sees the whole range at a glance, checks people in, and turns no-shows back into open bays.</p>
+  <div class="hc">
+    <a href="#contact" class="bg">Get Early Access →</a>
+    <a href="#how" class="bgh">See How It Works</a>
+  </div>
+</div>
+
+<div class="rule"></div>
+
+<!-- PROBLEM -->
+<section class="sec">
+  <p class="ey">The Problem</p>
+  <h2 class="sh">A busy range turns people away<br>it <em>can't even see.</em></h2>
+  <p class="sp">When the lot's full and every bay's taken, golfers circle, wait, or leave — and you never know how many you lost. The good ones come back less. BayQueue is built to fix the part you can't measure today.</p>
+  <div class="pg">
+    <div class="pc"><div class="pi">🚗</div><h3>The drive-by</h3><p>Golfers show up, see a full lot, and leave. No line means no record — you can't win back a customer you never knew came.</p></div>
+    <div class="pc"><div class="pi">🤷</div><h3>The guess</h3><p>Without knowing who's coming, staffing the evening rush is a coin flip. Too few hands at 5 PM, too many at 2.</p></div>
+    <div class="pc"><div class="pi">🌧️</div><h3>The scramble</h3><p>First drizzle and everyone wants a covered bay at once. No way to reserve means it's first-come chaos at the counter.</p></div>
+    <div class="pc"><div class="pi">👋</div><h3>The stranger</h3><p>Your most loyal regular and a first-timer look identical at the counter. No history means no relationship.</p></div>
+  </div>
+</section>
+
+<div class="rule"></div>
+
+<!-- WHAT IT DOES + SKETCH -->
+<div class="fs">
+  <div class="fi">
+    <div>
+      <p class="ey">What BayQueue Does</p>
+      <h2 class="sh" style="margin-bottom:24px">Your range,<br><em>on a map.</em></h2>
+      <div class="eb">
+        <div class="ebi"><div class="eic">📍</div><div><h4>See every bay at a glance</h4><p>Covered, open-air, and grass tees laid out the way your range actually looks. Open bays, taken bays, who's arriving — one screen.</p></div></div>
+        <div class="ebi"><div class="eic">📱</div><div><h4>Reserve ahead or grab one now</h4><p>Golfers book a bay up to a week out, or scan a QR code at the range to take an open bay for right now. No app to download.</p></div></div>
+        <div class="ebi"><div class="eic">⏱️</div><div><h4>Bucket sets the block</h4><p>Small, medium, or large — the bucket size suggests how long the bay's held. Finished early? Free it for a walk-in in one tap.</p></div></div>
+        <div class="ebi"><div class="eic">⭐</div><div><h4>Know your regulars</h4><p>Visits track automatically by phone number. Spot the loyal ones, comp a bucket when it counts — no punch cards.</p></div></div>
+      </div>
+    </div>
+    <div class="sketchcard">
+      <svg viewBox="0 0 520 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Top-down range layout sketch">
+        <defs><linearGradient id="fg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0e2a16"/><stop offset="1" stop-color="#16331c"/></linearGradient></defs>
+        <polygon points="70,300 450,300 500,40 20,40" fill="url(#fg)" stroke="rgba(201,168,76,0.12)"/>
+        <path d="M60,235 Q260,222 460,235" fill="none" stroke="rgba(247,243,234,0.12)" stroke-dasharray="4 6"/>
+        <path d="M48,165 Q260,150 472,165" fill="none" stroke="rgba(247,243,234,0.12)" stroke-dasharray="4 6"/>
+        <text x="462" y="233" font-size="8" font-family="Outfit,sans-serif" fill="rgba(247,243,234,0.3)">100 yds</text>
+        <line x1="260" y1="292" x2="260" y2="80" stroke="rgba(201,168,76,0.2)" stroke-dasharray="3 7"/>
+        <path d="M260,66 l-4,10 l8,0 z" fill="rgba(201,168,76,0.4)"/>
+        <text x="20" y="24" font-family="Playfair Display,serif" font-size="13" font-weight="700" fill="#F7F3EA">Your Range</text>
+        <text x="20" y="35" font-family="Outfit,sans-serif" font-size="7.5" letter-spacing="2" fill="#C9A84C">TOP-DOWN LAYOUT</text>
+        <!-- canopy -->
+        <rect x="196" y="292" width="128" height="40" rx="5" fill="rgba(201,168,76,0.08)" stroke="rgba(201,168,76,0.4)"/>
+        <path d="M200,292 L260,282 L320,292" fill="none" stroke="rgba(201,168,76,0.5)" stroke-width="1.4" stroke-linejoin="round"/>
+        <!-- bays -->
+        <g id="sk"></g>
+        <!-- labels -->
+        <text x="120" y="350" text-anchor="middle" font-size="8" font-weight="700" letter-spacing="1" font-family="Outfit,sans-serif" fill="#C9A84C">OPEN-AIR</text>
+        <text x="260" y="350" text-anchor="middle" font-size="8" font-weight="700" letter-spacing="1" font-family="Outfit,sans-serif" fill="#C9A84C">COVERED</text>
+        <text x="400" y="350" text-anchor="middle" font-size="8" font-weight="700" letter-spacing="1" font-family="Outfit,sans-serif" fill="#5C9E6E">GRASS</text>
+      </svg>
+      <div class="cap">Illustration of the bay map — a sketch, not a photo. Built to match your range's real layout.</div>
+    </div>
+  </div>
+</div>
+
+<!-- HOW IT WORKS -->
+<section class="sec" id="how">
+  <p class="ey">How It Works</p>
+  <h2 class="sh">Four steps.<br><em>No counter line.</em></h2>
+  <p class="sp">From phone to bay to your floor screen — without anyone waiting at the window.</p>
+  <div class="stps">
+    <div class="stp"><div class="stn">01</div><h3>Golfer picks a bay</h3><p>Online ahead of time, or by scanning a QR code at the range for right now. They see the live map and choose covered, open-air, or grass.</p></div>
+    <div class="stp"><div class="stn">02</div><h3>You see them coming</h3><p>The reservation lands on your floor screen — name, bay, bucket, time. Staff know exactly who's arriving and when.</p></div>
+    <div class="stp"><div class="stn">03</div><h3>Check in, manage the floor</h3><p>One tap checks them in. Extend their time, sell an add-on bucket, or free an early-finisher's bay back to walk-ins.</p></div>
+    <div class="stp"><div class="stn">04</div><h3>Build the relationship</h3><p>Every visit ties to a phone number, so your regulars surface automatically. Reward them, win back the ones who drift.</p></div>
+  </div>
+</section>
+
+<div class="rule"></div>
+
+<!-- TWO AUDIENCES -->
+<section class="sec" id="operators">
+  <p class="ey">Built For Both Sides</p>
+  <h2 class="sh">Good for golfers.<br><em>Better for you.</em></h2>
+  <p class="sp">Most booking tools solve for the customer and leave the counter to cope. BayQueue is built around the operator's day.</p>
+  <div class="aud">
+    <div class="ac">
+      <div class="at">For Golfers</div>
+      <h3>Show up to a bay that's ready</h3>
+      <ul>
+        <li>Reserve a covered bay before the rain rush</li>
+        <li>Grab an open bay on the spot by scanning at the range</li>
+        <li>Pick the spot you want — not whatever's left</li>
+        <li>A reminder text so the bay's waiting when you arrive</li>
+      </ul>
+    </div>
+    <div class="ac">
+      <div class="at">For Operators</div>
+      <h3>Run a fuller, calmer floor</h3>
+      <ul>
+        <li>See the whole range live — open, occupied, arriving</li>
+        <li>Staff the rush by what's actually booked, not a guess</li>
+        <li>Turn no-shows and early finishers back into open bays</li>
+        <li>Know your regulars without lifting a finger</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- FOUNDING (honest early-stage) -->
+<div class="found" id="founding">
+  <div class="fbi">
+    <p class="ey">Founding Ranges</p>
+    <h2>We're early —<br>and that's the <em>opportunity.</em></h2>
+    <p>BayQueue is brand new. We're partnering with a small number of founding ranges to build this around how a real range actually runs — not how software companies imagine it does. If you run a range, you'd help shape the product, get founding pricing, and work directly with the person building it.</p>
+    <p>No live ranges yet — you'd be among the first. We'd rather tell you that straight, build something that genuinely fits your operation, and earn the next range from your results.</p>
+    <p class="small">Honest about where we are: this is an early product. What we promise is attention, a tool built to your floor, and no contract lock-in — not a long list of customers we don't have yet.</p>
+  </div>
+</div>
+
+<!-- CONTACT -->
+<div class="prop-sec" id="contact">
+  <div class="prop-in">
+    <div style="text-align:center;margin-bottom:44px">
+      <p class="ey">Get Early Access</p>
+      <h2 class="sh">See it. <em>Shape it.</em></h2>
+      <p style="font-size:16px;font-weight:300;color:var(--cd);line-height:1.75;max-width:540px;margin:0 auto">Tell us about your range and we'll walk you through BayQueue — and if it's a fit, build a version mapped to your actual bays before you commit to anything.</p>
+    </div>
+    <div class="fw">
+      <div id="formMsg" style="display:none;text-align:center;padding:30px 0"><div style="font-size:44px;margin-bottom:12px">⛳</div><h3 style="font-family:'Playfair Display',serif;font-size:24px;color:var(--gold);margin-bottom:10px">Thanks — we'll be in touch.</h3><p style="color:var(--cd)">We'll reach out to set up a quick walkthrough. Questions anytime: <a href="mailto:hello@bayqueue.app" style="color:var(--gold)">hello@bayqueue.app</a></p></div>
+      <form id="bform" onsubmit="return submitForm(event)">
+        <div class="fg2">
+          <div class="fgrp full"><label class="flbl">Range Name *</label><input class="finp" name="range_name" placeholder="e.g. Maplewood Driving Range" required></div>
+          <div class="fgrp"><label class="flbl">Your Name *</label><input class="finp" name="contact_name" placeholder="First and last" required></div>
+          <div class="fgrp"><label class="flbl">Your Role</label><select class="finp" name="role"><option value="">Select...</option><option>Owner</option><option>Manager</option><option>Staff</option><option>Other</option></select></div>
+          <div class="fgrp"><label class="flbl">Email *</label><input class="finp" type="email" name="email" placeholder="you@email.com" required></div>
+          <div class="fgrp"><label class="flbl">Phone</label><input class="finp" type="tel" name="phone" placeholder="(555) 000-0000"></div>
+          <div class="fgrp"><label class="flbl">Approx. Number of Bays</label><select class="finp" name="bays"><option value="">Select...</option><option>Under 20</option><option>20–40</option><option>40–60</option><option>Over 60</option></select></div>
+          <div class="fgrp"><label class="flbl">Location (City, State)</label><input class="finp" name="location" placeholder="e.g. Danvers, MA"></div>
+          <div class="fgrp full"><label class="flbl">What's your biggest range headache?</label><textarea class="finp ta" name="comments" placeholder="Full lots, the evening rush, no-shows, covered-bay scramble — whatever it is."></textarea></div>
+          <div class="fgrp full" style="display:flex;flex-direction:column;align-items:flex-start;gap:8px">
+            <button type="submit" class="fsub">Request Early Access →</button>
+            <p class="fnote">We'll follow up to set a short walkthrough. No commitment — and if it's a fit, we'll build a version mapped to your range first.</p>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div style="display:flex;align-items:center;gap:10px">
+    <svg width="24" height="24" viewBox="0 0 32 32" fill="none">
+      <rect x="4" y="20" width="24" height="4" rx="2" fill="#C9A84C"/>
+      <rect x="14" y="6" width="4" height="18" rx="2" fill="#F7F3EA"/>
+      <circle cx="16" cy="6" r="3.2" fill="#C9A84C"/>
+    </svg>
+    <span style="font-size:13px;font-weight:600;letter-spacing:4px;color:var(--cream)">BAYQUEUE</span>
+  </div>
+  <p class="sister">From the team behind <b>TurnGolf</b>.</p>
+  <a href="mailto:hello@bayqueue.app">hello@bayqueue.app</a>
+</footer>
+
+<script>
+// draw 30 demo bays into the hero sketch (illustration only)
+(function(){
+  const g=document.getElementById('sk'); if(!g) return;
+  const NS='http://www.w3.org/2000/svg';
+  const zones=[[0,1,2,3,4,5,6,7],[8,9,10,11,12,13,14,15],[16,17,18,19,20,21,22,23],[24,25,26,27,28,29]];
+  const bw=10,gp=2,zg=12,y=302,h=22;
+  let total=0; zones.forEach(function(z){ total+=z.length*bw+(z.length-1)*gp; }); total+=zg*(zones.length-1);
+  let x=(520-total)/2; const taken={2:1,5:1,9:1,11:1,12:1,18:1,21:1,25:1,28:1};
+  let idx=0;
+  zones.forEach(function(z,zi){
+    z.forEach(function(_,ni){
+      const grass=(zi===3); const bk=taken[idx];
+      const r=document.createElementNS(NS,'rect');
+      r.setAttribute('x',x); r.setAttribute('y',y); r.setAttribute('width',bw); r.setAttribute('height',h); r.setAttribute('rx',2.5);
+      let fill,stroke;
+      if(bk){ fill='rgba(255,255,255,0.04)'; stroke='rgba(255,255,255,0.12)'; }
+      else if(grass){ fill='rgba(92,158,110,0.2)'; stroke='#5C9E6E'; }
+      else { fill='rgba(201,168,76,0.14)'; stroke='#C9A84C'; }
+      r.setAttribute('fill',fill); r.setAttribute('stroke',stroke); r.setAttribute('stroke-width','0.8');
+      g.appendChild(r);
+      x+=bw+(ni<z.length-1?gp:0); idx++;
+    });
+    x+=zg;
+  });
+})();
+window.addEventListener('scroll',function(){ document.getElementById('nav').style.background=window.scrollY>50?'rgba(5,12,7,0.97)':'rgba(7,17,9,0.88)'; });
+// ========================================================================
+// FORM WIRING — paste your Formspree endpoint below to go live.
+// 1. Make a free form at https://formspree.io (copy its URL, e.g.
+//    https://formspree.io/f/abcdwxyz)
+// 2. Replace the placeholder string on the next line with that URL.
+// 3. In Formspree, set the form's notification email to hello@bayqueue.app.
+// Until you replace it, the form just shows the thank-you message (demo
+// behavior) and does NOT send anything anywhere.
+// ========================================================================
+const FORMSPREE_ENDPOINT = 'https://formspree.io/f/meedbadd';
+
+async function submitForm(e){
+  e.preventDefault();
+  const form=document.getElementById('bform');
+  const wired=FORMSPREE_ENDPOINT && !FORMSPREE_ENDPOINT.includes('PASTE_YOUR');
+  if(wired){
+    try{
+      const res=await fetch(FORMSPREE_ENDPOINT,{method:'POST',headers:{'Accept':'application/json'},body:new FormData(form)});
+      if(!res.ok) throw new Error('submit failed');
+    }catch(err){
+      alert('Sorry — something went wrong sending that. Please email hello@bayqueue.app and we\u2019ll follow up.');
+      return false;
+    }
+  }
+  form.style.display='none';
+  document.getElementById('formMsg').style.display='block';
+  document.getElementById('contact').scrollIntoView({behavior:'smooth'});
+  return false;
+}
+</script>
+</body>
+</html>
